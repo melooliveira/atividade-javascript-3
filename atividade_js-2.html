@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TED - Análise de Alturas</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box; /* Garante que o padding não aumente a largura total */
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        .status {
+            margin-top: 15px;
+            text-align: center;
+            font-weight: bold;
+            color: #555;
+        }
+        .resultado {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            display: none; /* Escondido até terminar os 15 cadastros */
+        }
+        .resultado h3 {
+            margin-top: 0;
+            font-size: 18px;
+            color: #007bff;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Coleta de Dados</h2>
+        <p style="text-align: center; font-size: 0.9em; color: #666;">Insira os dados de 15 pessoas.</p>
+        
+        <div class="form-group">
+            <label for="altura">Altura (ex: 1.75):</label>
+            <input type="number" id="altura" step="0.01" min="0" placeholder="Digite a altura">
+        </div>
+
+        <div class="form-group">
+            <label for="genero">Gênero:</label>
+            <select id="genero">
+                <option value="">Selecione...</option>
+                <option value="M">Masculino</option>
+                <option value="F">Feminino</option>
+            </select>
+        </div>
+
+        <button onclick="adicionarPessoa()" id="btnAdicionar">Adicionar Dados</button>
+
+        <div class="status" id="statusCount">Pessoas registradas: 0 / 15</div>
+
+        <!-- Área de Resultados (aparece ao final) -->
+        <div class="resultado" id="resultadoArea">
+            <h3>Resultados da Análise</h3>
+            <p><strong>Maior Altura:</strong> <span id="resMaior"></span></p>
+            <p><strong>Menor Altura:</strong> <span id="resMenor"></span></p>
+            <p><strong>Média Altura (Homens):</strong> <span id="resMediaHomens"></span></p>
+            <p><strong>Qtd. Mulheres:</strong> <span id="resQtdMulheres"></span></p>
+        </div>
+    </div>
+
+    <script>
+        // Variáveis globais para armazenar os dados durante o processo
+        var contador = 0;
+        var maiorAltura = 0;
+        var menorAltura = 0;
+        var somaAlturaHomens = 0;
+        var qtdHomens = 0;
+        var qtdMulheres = 0;
+
+        function adicionarPessoa() {
+            // 1. Coleta os valores do HTML
+            var alturaInput = document.getElementById("altura");
+            var generoInput = document.getElementById("genero");
+            
+            var altura = parseFloat(alturaInput.value);
+            var genero = generoInput.value;
+
+            // 2. Validação simples
+            if (isNaN(altura) || altura <= 0 || genero === "") {
+                alert("Por favor, preencha uma altura válida e selecione um gênero.");
+                return;
+            }
+
+            // 3. Atualiza contador
+            contador++;
+
+            // 4. Lógica de Maior e Menor Altura
+            if (contador === 1) {
+                // Se é a primeira pessoa, ela é a maior e a menor ao mesmo tempo
+                maiorAltura = altura;
+                menorAltura = altura;
+            } else {
+                if (altura > maiorAltura) {
+                    maiorAltura = altura;
+                }
+                if (altura < menorAltura) {
+                    menorAltura = altura;
+                }
+            }
+
+            // 5. Lógica por Gênero
+            if (genero === "M") {
+                somaAlturaHomens += altura;
+                qtdHomens++;
+            } else if (genero === "F") {
+                qtdMulheres++;
+            }
+
+            // 6. Atualiza a interface (quantos faltam)
+            document.getElementById("statusCount").innerText = "Pessoas registradas: " + contador + " / 15";
+            
+            // Limpa os campos para a próxima entrada
+            alturaInput.value = "";
+            generoInput.value = "";
+            alturaInput.focus();
+
+            // 7. Verifica se chegou em 15 pessoas
+            if (contador === 15) {
+                finalizarAnalise();
+            }
+        }
+
+        function finalizarAnalise() {
+            // Calcula a média dos homens
+            var mediaHomens = 0;
+            if (qtdHomens > 0) {
+                mediaHomens = somaAlturaHomens / qtdHomens;
+            }
+
+            // Exibe os resultados no HTML
+            document.getElementById("resMaior").innerText = maiorAltura.toFixed(2) + "m";
+            document.getElementById("resMenor").innerText = menorAltura.toFixed(2) + "m";
+            
+            if (qtdHomens > 0) {
+                document.getElementById("resMediaHomens").innerText = mediaHomens.toFixed(2) + "m";
+            } else {
+                document.getElementById("resMediaHomens").innerText = "Nenhum homem cadastrado";
+            }
+            
+            document.getElementById("resQtdMulheres").innerText = qtdMulheres;
+
+            // Mostra a div de resultados e desabilita o botão
+            document.getElementById("resultadoArea").style.display = "block";
+            document.getElementById("btnAdicionar").disabled = true;
+            document.getElementById("btnAdicionar").innerText = "Análise Concluída";
+            document.getElementById("altura").disabled = true;
+            document.getElementById("genero").disabled = true;
+        }
+    </script>
+</body>
+</html>
